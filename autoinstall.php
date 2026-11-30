@@ -99,7 +99,9 @@ function plugin_autoinstall_downloads($pi_name)
         'downloadhistories',
         'downloadsubmission',
         'downloadsubmissionhistory',
-        'downloadgithubproposals'
+        'downloadgithubproposals',
+        'downloadstatsdaily',
+        'downloadstatsmeta'
     );
 
     $inst_parms = array(
@@ -223,7 +225,8 @@ function DLM_autouninstall()
         // give the name of the tables, without $_TABLES[]
         'tables' => array('downloadcategories', 'downloads',
                           'downloadvotes', 'downloadhistories', 'downloadsubmission',
-                          'downloadsubmissionhistory', 'downloadgithubproposals'),
+                          'downloadsubmissionhistory', 'downloadgithubproposals',
+                          'downloadstatsdaily', 'downloadstatsmeta'),
         // give the full name of the group, as in the db
         'groups' => array('Downloads Admin'),
         // give the full name of the feature, as in the db
@@ -333,7 +336,13 @@ function DLM_upgrade()
                 break;
 
             case '1.4.0':
-                // 1.4.1 changes rendering only; no schema migration.
+                // Additive and repeatable; never reset existing counters.
+                foreach ($_UPDATES['1.4.0'] as $sql) {
+                    if (!DB_query($sql, 1)) {
+                        DLM_errorLog('Downloads: daily statistics migration failed.');
+                        return false;
+                    }
+                }
                 $current_version = '1.4.1';
                 break;
 
