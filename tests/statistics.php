@@ -18,4 +18,7 @@ checkStats(DLM_statsBucket('injection'), 's.stat_date', 'Bucket whitelist');
 checkStats(DLM_statsCsvCell('=1+1'), "'=1+1", 'CSV formula protection');
 checkStats(DLM_statsCsvCell('  @SUM(A1)'), "'  @SUM(A1)", 'Whitespace formula protection');
 checkStats(DLM_statsCsvCell('Menu 1.5.0'), 'Menu 1.5.0', 'Ordinary CSV cell');
+checkStats(DLM_statsFillSeries(array(array('bucket'=>'2026-11-02','hits'=>'7')), '2026-11-01','2026-11-03','day'),
+    array(array('bucket'=>'2026-11-01','hits'=>0),array('bucket'=>'2026-11-02','hits'=>'7'),array('bucket'=>'2026-11-03','hits'=>0)), 'Zero days');
+checkStats(DLM_statsFillSeries(array(), '2026-11-02','2026-11-01','day'), array(), 'Before tracking');
 echo "Statistics helper checks passed\n";
