@@ -69,20 +69,22 @@ if ($count == 0 || DB_count($_TABLES['downloads'], "lid", $escapedLid) == 0) {
     exit;
 }
 
-$result = DB_query("SELECT url, secret_id, owner_id FROM {$_TABLES['downloads']} WHERE lid='$lid'");
+$result = DB_query("SELECT url, secret_id, owner_id FROM {$_TABLES['downloads']} WHERE lid='$escapedLid'");
 list($url, $secret_id, $owner_id) = DB_fetchArray($result);
-
-if ($uid !== $owner_id || ($uid == $owner_id && $_DLM_CONF['cut_own_download'] == 0)) {
-    DB_query("INSERT INTO {$_TABLES['downloadhistories']} (uid, lid, remote_ip, date) "
-           . "VALUES ($uid, '$lid', '{$_SERVER['REMOTE_ADDR']}', NOW())");
-
-    DB_query("UPDATE {$_TABLES['downloads']} SET hits=hits+1 "
-           . "WHERE lid='$lid'");
-}
 
 $filename = $secret_id . '_' . DLM_encodeFileName($url);
 $filepath = $_DLM_CONF['path_filestore'] . $filename;
-if (is_file($filepath)) {
+if (is_file($filepath) && is_readable($filepath)) {
+    if ($uid !== (int) $owner_id || ($uid == $owner_id && $_DLM_CONF['cut_own_download'] == 0)) {
+        DB_query("INSERT INTO {$_TABLES['downloadhistories']} (uid, lid, remote_ip, date) "
+               . "VALUES ($uid, '$escapedLid', '" . DB_escapeString(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '') . "', NOW())");
+
+        DB_query("UPDATE {$_TABLES['downloads']} SET hits=hits+1 "
+               . "WHERE lid='$escapedLid'");
+        require_once $_CONF['path'] . 'plugins/downloads/include/statistics.php';
+        DLM_statsRecord($lid);
+    }
+
     header('Content-Disposition: attachment; filename="' . $url . '"');
     header('Content-Type: application/octet-stream');
     header('Content-Description: File Transfer');
