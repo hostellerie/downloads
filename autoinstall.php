@@ -54,7 +54,7 @@ function plugin_autoinstall_downloads($pi_name)
     $info = array(
         'pi_name'         => $pi_name,
         'pi_display_name' => $pi_display_name,
-        'pi_version'      => '1.4.0',
+        'pi_version'      => '1.4.1',
         'pi_gl_version'   => '2.1.2',
         'pi_homepage'     => 'https://github.com/Geeklog-Plugins/downloads'
     );
@@ -323,7 +323,6 @@ function DLM_upgrade()
                     }
                 }
                 $current_version = '1.3.2';
-                $done = true;
                 break;
 
             case '1.3.2':
@@ -331,10 +330,14 @@ function DLM_upgrade()
                 require_once $_CONF['path_system'] . 'classes/config.class.php';
                 DLM_add130ConfigValues();
                 $current_version = '1.4.0';
-                $done = true;
                 break;
 
             case '1.4.0':
+                // 1.4.1 changes rendering only; no schema migration.
+                $current_version = '1.4.1';
+                break;
+
+            case '1.4.1':
                 $done = true;
                 break;
 
