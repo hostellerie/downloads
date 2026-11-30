@@ -376,8 +376,10 @@ class DLDownload
                     $this->_version = COM_applyFilter($githubDraft['tag']);
                     $this->_project = COM_checkHTML(COM_checkWords(strip_tags($githubDraft['repository'])));
                     $this->_homepage = DLM_htmlspecialchars($githubDraft['url']);
-                    $this->_description = COM_checkHTML(COM_checkWords(strip_tags(substr($githubDraft['notes'], 0, 2000))));
-                    $this->_detail = COM_checkHTML(COM_checkWords(strip_tags(substr($githubDraft['notes'], 0, 10000))));
+                    require_once $_CONF['path'] . 'plugins/downloads/include/github_markdown.php';
+                    $this->_description = DLM_renderGithubMarkdown(substr($githubDraft['notes'], 0, 2000));
+                    $this->_detail = DLM_renderGithubMarkdown(substr($githubDraft['notes'], 0, 10000));
+                    $this->_postmode = ($_CONF['advanced_editor'] && $_USER['advanced_editor']) ? 'adveditor' : 'html';
                     $this->_is_released = 0;
                 }
             }
@@ -543,6 +545,24 @@ class DLDownload
             $T->set_var('tempfileurl', $tempfileurl);
         }
 
+        // Legacy GitHub proposals store Markdown in plaintext. Convert only
+        // when opening the persisted record; retries keep the submitted editor mode.
+        // No database update is made until the normal save/approval workflow.
+        if (!$this->_retry && $this->_postmode === 'plaintext' &&
+            !empty($this->_lid) && !empty($_TABLES['downloadgithubproposals'])) {
+            $githubId = DB_escapeString($this->_lid);
+            $githubRow = DB_query("SELECT lid FROM {$_TABLES['downloadgithubproposals']} "
+                . "WHERE lid='" . $githubId . "'");
+            if ($githubRow && DB_numRows($githubRow) === 1) {
+                require_once $_CONF['path'] . 'plugins/downloads/include/github_markdown.php';
+                $this->_description = trim($this->_description) === '' ? '' :
+                    DLM_renderGithubMarkdown($this->_description);
+                $this->_detail = trim($this->_detail) === '' ? '' :
+                    DLM_renderGithubMarkdown($this->_detail);
+                $this->_postmode = ($_CONF['advanced_editor'] && $_USER['advanced_editor']) ? 'adveditor' : 'html';
+            }
+        }
+
         if ($mode == 'clone') {
             if ($this->_retry != true && !empty($this->_lid)) {
                 $this->_lid = $this->_createID($this->_lid . '_');
@@ -563,20 +583,6 @@ class DLDownload
             $detail           = $gltext->getEditText($this->_detail,      $this->_postmode);
             $file_description = $gltext->getDisplayText($this->_description, $this->_postmode);
             $file_detail      = $gltext->getDisplayText($this->_detail,      $this->_postmode);
-        }
-
-        // Match public rendering for GitHub-backed downloads and submissions.
-        // Only the GitHub proposal sidecar marks Markdown content; ordinary
-        // Downloads entries continue using their configured GLText postmode.
-        if (!empty($this->_lid) && !empty($_TABLES['downloadgithubproposals'])) {
-            $githubId = DB_escapeString($this->_lid);
-            $githubRow = DB_query("SELECT lid FROM {$_TABLES['downloadgithubproposals']} "
-                . "WHERE lid='" . $githubId . "'");
-            if ($githubRow && DB_numRows($githubRow) === 1) {
-                require_once $_CONF['path'] . 'plugins/downloads/include/github_markdown.php';
-                $file_description = DLM_renderGithubMarkdown($this->_description);
-                $file_detail = DLM_renderGithubMarkdown($this->_detail);
-            }
         }
 
         list($year, $month, $day, $hour, $minute, $second) = explode(',', date('Y,m,d,H,i,s', $this->_date));
