@@ -1,11 +1,12 @@
 # Changelog
 
-## 1.4.1 — maintenance release (in preparation)
+## 1.4.1 — maintenance and statistics (in preparation)
 
 - Fix raw HTML tags appearing on GitHub-backed download pages when HTML or Advanced Editor is selected.
 - Convert Markdown to restricted HTML when opening a legacy GitHub proposal or importing a release in the administrative editor.
 - Preserve existing plaintext Markdown rendering and the ordinary Geeklog HTML filtering pipeline.
-- No schema migration, URL, counter, storage or file changes. Minimum Geeklog 2.1.2 and PHP 5.6 remain unchanged.
+- Add daily aggregate download statistics and Root-only reporting: day/week/month/year, date/category/file filters, equivalent previous-period comparison, rankings and CSV.
+- Add two statistics tables without changing existing schema, URLs, lifetime counters, storage or files. Minimum Geeklog 2.1.2 and PHP 5.6 remain unchanged.
 - Ensure older upgrades continue through the 1.4.0 configuration step before reaching 1.4.1.
 
 ## 1.4.0 — development branch (feature scope frozen 2026-11-03)
