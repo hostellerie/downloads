@@ -506,6 +506,9 @@ class DLCategory
             $lid = DB_escapeString($lid);
             DB_query("DELETE FROM {$_TABLES['downloadvotes']} WHERE lid='$lid'");
             DB_query("DELETE FROM {$_TABLES['downloads']}     WHERE lid='$lid'");
+            if (!DB_query("DELETE FROM {$_TABLES['downloadstatsdaily']} WHERE lid='$lid'", 1)) {
+                DLM_errorLog('Downloads: could not delete daily statistics for removed category file.');
+            }
             $this->_unlinkDlFile($url, $secret_id);
             $this->_unlinkCatImage($logourl);
             $this->_unlinkTnImage($logourl);
