@@ -14,9 +14,21 @@
 - Validate old Markdown entries, HTML and Advanced Editor, moderation, upgrade, and distribution on the supported PHP matrix.
 - No storage or schema changes.
 
-## Deferred to a future feature release (not 1.4.1 blockers)
+## 1.5.0 — advanced download statistics (high priority, 2026-11-30)
 
-- Daily aggregate download statistics and admin period comparisons/export without reconstructing unavailable historical data.
+The project owner has prioritized advanced statistics for the next feature release. Keep 1.4.1 a maintenance release.
+
+- Daily download aggregation, preserving existing lifetime counters.
+- Reports by day, week, month and year, with selectable date ranges.
+- Comparison with the preceding equivalent period.
+- Most-downloaded files and projects, with category filters.
+- CSV export of selected report periods.
+- Administrative access controls, efficient concurrent counter updates and no collection of personal visitor data.
+- No reconstruction of historical period counts from lifetime totals; report the tracking start date.
+
+See the detailed acceptance checklist under Download statistics by period below.
+
+## Other future feature releases (not 1.4.1 blockers)
 - Opt-in GitHub release update checks and review queues; **no unattended publication**.
 - Durable project-to-release history and consistent project names, IDs and release titles, preserving existing URLs.
 - Evaluate additional release providers only with explicit trust/security boundaries and manual approval.
@@ -25,7 +37,7 @@
 
 **Roadmap history:** the sections below retain earlier 1.3.x design and acceptance notes; headings previously referring to future 1.4.0 functionality are superseded by the future feature plan. Historical unchecked items do not imply 1.4.0 release blockers.
 
-## Planned for 1.4.1 — GitHub release metadata consistency
+## Future feature release — GitHub release metadata consistency
 
 - [ ] Look up existing Downloads project names and offer the canonical existing Project Name when importing a GitHub release, so all versions stay grouped (e.g. `Media Gallery Plugin`).
 - [ ] Suggest a consistent, SEO-friendly File ID based on the preceding version (e.g. `file_mediagallery_plugin-1.8.0`), without overwriting administrator-supplied IDs or changing existing URLs.
@@ -154,22 +166,22 @@ Ten open issues on `Geeklog-Plugins/downloads`: **#25, #24, #22, #21, #19, #15, 
 - [ ] Produce release ZIP via Actions and inspect manifest; keep version/package metadata aligned before PR.
 - [ ] Obtain maintainer review prior to release.
 
-### Download statistics by period (planned for 1.4.1)
+### Download statistics by period (1.5.0 — high priority)
 
 **Goal:** supplement the existing lifetime `downloads.hits` counter with aggregated, date-based reporting; do not delay the 1.3.2 PR.
 
 - [ ] Add a daily aggregate table keyed by download ID and date (site-local reporting timezone), with a unique key and indexed date for efficient reporting; store counts only, without visitor IPs or individual event histories.
 - [ ] Update the existing successful download counter path to increment the daily aggregate reliably, keeping `hits` and its historical meaning unchanged. Confirm concurrent downloads cannot lose increments.
-- [ ] Provide admin dashboards for today, last 7/30 days, custom date range, month/year trends, top downloads and category-level totals.
+- [ ] Provide admin dashboards for today, last 7/30 days, custom date range, day/week/month/year trends, top downloads and category-level totals.
 - [ ] Support comparison with the previous equivalent period and explicit CSV export when appropriate.
 - [ ] Apply Downloads authorization rules to administrative reports and keep aggregate collection economical on busy sites.
 - [ ] Define retention, deletion/uninstall behavior and handling of removed downloads; document multisite database separation.
 - [ ] Test date boundaries/timezones, high concurrency, upgrades, rollback and PHP/Geeklog compatibility.
 - [ ] Explain clearly that period statistics begin **only when tracking is enabled**; historical per-period counts cannot be reconstructed from existing lifetime `hits` totals.
 
-## Planned feature cycle: 1.4.1 — release synchronization and project history
+## Future feature cycle — release synchronization and project history
 
-The manual GitHub Releases importer is now a **1.3.2 release requirement** (see P0 above). Version 1.4.1 is planned for opt-in review queues for newer releases, durable project-to-release history, and possible additional release providers. No unattended publication.
+The manual GitHub Releases importer is now a **1.3.2 release requirement** (see P0 above). A future feature release is planned for opt-in review queues for newer releases, durable project-to-release history, and possible additional release providers. No unattended publication.
 
 ### Deliberate non-goals
 
