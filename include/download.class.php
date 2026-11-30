@@ -1404,6 +1404,12 @@ class DLDownload
         if ($this->_old_lid == $this->_lid) {
             PLG_itemSaved($this->_lid, 'downloads');
         } else {
+            if (empty($mode)) {
+                $oldStatsId = DB_escapeString($this->_old_lid);
+                if (!DB_query("UPDATE {$_TABLES['downloadstatsdaily']} SET lid='$lid' WHERE lid='$oldStatsId'", 1)) {
+                    DLM_errorLog('Downloads: could not move daily statistics for renamed download.');
+                }
+            }
             DB_change($_TABLES['comments'], 'sid', DB_escapeString($this->_lid),
                       array('sid', 'type'), array(DB_escapeString($this->_old_lid), 'downloads'));
             PLG_itemSaved($this->_lid, 'downloads', $this->_old_lid);
@@ -1680,6 +1686,9 @@ class DLDownload
 
         DB_query("DELETE FROM {$_TABLES['downloads']}     WHERE lid = '$lid'");
         DB_query("DELETE FROM {$_TABLES['downloadvotes']} WHERE lid = '$lid'");
+        if (!DB_query("DELETE FROM {$_TABLES['downloadstatsdaily']} WHERE lid='$lid'", 1)) {
+            DLM_errorLog('Downloads: could not delete daily statistics for removed download.');
+        }
 
         PLG_itemDeleted($lid, 'downloads');
 
