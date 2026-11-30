@@ -6,6 +6,7 @@ on:
       - downloads_1.3.1
       - develop_1.3.2
       - develop_1.4.0
+      - develop_1.4.1
     paths-ignore:
       - 'dist/**'
   workflow_dispatch:
