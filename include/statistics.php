@@ -49,6 +49,33 @@ function DLM_statsBucket($period)
     return isset($expressions[$period]) ? $expressions[$period] : $expressions['day'];
 }
 
+function DLM_statsFillSeries($rows, $from, $to, $period)
+{
+    if ($from > $to) return array();
+    $counts = array();
+    foreach ($rows as $row) $counts[$row['bucket']] = $row['hits'];
+    $cursor = new DateTimeImmutable($from);
+    $end = new DateTimeImmutable($to);
+    $step = '+1 day';
+    if ($period === 'week') {
+        $cursor = $cursor->modify('monday this week');
+        $step = '+1 week';
+    } elseif ($period === 'month') {
+        $cursor = $cursor->modify('first day of this month');
+        $step = '+1 month';
+    } elseif ($period === 'year') {
+        $cursor = new DateTimeImmutable($cursor->format('Y-01-01'));
+        $step = '+1 year';
+    }
+    $result = array();
+    while ($cursor <= $end) {
+        $key = $cursor->format('Y-m-d');
+        $result[] = array('bucket'=>$key, 'hits'=>isset($counts[$key]) ? $counts[$key] : 0);
+        $cursor = $cursor->modify($step);
+    }
+    return $result;
+}
+
 function DLM_statsCsvCell($value)
 {
     $value = (string)$value;
@@ -107,10 +134,11 @@ function DLM_statsReport($request)
         return '<p>Statistics are unavailable. Check the plugin database upgrade and error log.</p>';
     }
     $start = $meta[0]['tracking_started'];
+    $series = DLM_statsFillSeries($series, max($from, $start), $to, $period);
     $total = (int)$current[0]['total'];
     $prior = (int)$previous[0]['total'];
-    $complete = $previousFrom >= $start && $from >= $start && $to < $today;
-    $priorLabel = $previousFrom < $start ? 'N/A (incomplete coverage)' : (string)$prior;
+    $complete = $previousFrom > $start && $from > $start && $to < $today;
+    $priorLabel = $previousFrom <= $start ? 'N/A (incomplete coverage)' : (string)$prior;
     $delta = $complete && $prior > 0 ? round(($total-$prior)*100/$prior, 1) . '%' : 'N/A';
     if (isset($request['export']) && $request['export'] === 'csv') {
         header('Content-Type: text/csv; charset=UTF-8');
@@ -132,7 +160,7 @@ function DLM_statsReport($request)
         exit;
     }
     $html = '<h2>Download statistics</h2><p>Tracking began on ' . $escape($start) .
-        '. Earlier period counts are unavailable; today is incomplete. Deleted files are excluded.</p>';
+        '. Earlier period counts are unavailable; today and the first tracking day may be incomplete. Deleted files are excluded.</p>';
     $html .= '<form method="get" action="' . $escape($_CONF['site_admin_url'] . '/plugins/downloads/index.php') .
         '"><input type="hidden" name="op" value="statistics">' .
         '<label>From <input type="date" name="from" value="' . $escape($from) . '"></label> ' .
