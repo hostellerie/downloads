@@ -177,3 +177,18 @@ $_SQL[] = "CREATE TABLE {$_TABLES['downloadgithubproposals']} (
   UNIQUE KEY release_asset (repository, release_id, asset_id),
   KEY owner_status (owner_id, status)
 ) ENGINE=InnoDB";
+
+
+$_SQL[] = "CREATE TABLE IF NOT EXISTS {$_TABLES['downloadstatsdaily']} (
+  lid varchar(40) NOT NULL,
+  stat_date date NOT NULL,
+  hits bigint unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (lid, stat_date),
+  KEY stat_date (stat_date)
+) ENGINE=InnoDB";
+$_SQL[] = "CREATE TABLE IF NOT EXISTS {$_TABLES['downloadstatsmeta']} (
+  id tinyint unsigned NOT NULL,
+  tracking_started date NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB";
+$_SQL[] = "INSERT IGNORE INTO {$_TABLES['downloadstatsmeta']} (id, tracking_started) VALUES (1, '" . date('Y-m-d') . "')";
