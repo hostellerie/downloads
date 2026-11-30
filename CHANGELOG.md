@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1 — maintenance release (in preparation)
+
+- Fix raw HTML tags appearing on GitHub-backed download pages when HTML or Advanced Editor is selected.
+- Convert Markdown to restricted HTML when opening a legacy GitHub proposal or importing a release in the administrative editor.
+- Preserve existing plaintext Markdown rendering and the ordinary Geeklog HTML filtering pipeline.
+- No schema migration, URL, counter, storage or file changes. Minimum Geeklog 2.1.2 and PHP 5.6 remain unchanged.
+- Ensure older upgrades continue through the 1.4.0 configuration step before reaching 1.4.1.
+
 ## 1.4.0 — development branch (feature scope frozen 2026-11-03)
 
 - Fix intermittent undefined `DLM_createSafeFileName()` in Item Info callbacks by explicitly loading Downloads filename helpers; add a targeted dependency regression check.
