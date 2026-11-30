@@ -54,6 +54,7 @@ jobs:
           test -f package/downloads/functions.inc
           test -f package/downloads/install_defaults.php
           test -f package/downloads/include/functions.php
+          test -f package/downloads/include/statistics.php
           test -f package/downloads/include/download.class.php
           test -f package/downloads/admin/index.php
           test -f package/downloads/public_html/github-submit.php
@@ -97,6 +98,7 @@ jobs:
             downloads/install_defaults.php \
             downloads/plugin.json \
             downloads/include/functions.php \
+            downloads/include/statistics.php \
             downloads/include/download.class.php \
             downloads/public_html/index.php \
             downloads/public_html/github-submit.php \
