@@ -8,15 +8,15 @@
 
 **Pre-PR gate:** fix the missing helper include for DLM_createSafeFileName() in DLM_getInteropItem(), run the dependency regression and PHP CI, regenerate/validate dist ZIP, and obtain maintainer review. No further feature additions to 1.4.0.
 
-## 1.4.1 — focused maintenance release
+## 1.4.1 — maintenance and advanced statistics
 
 - Fix GitHub Markdown / Advanced Editor rendering without changing stored data until normal save or approval.
 - Validate old Markdown entries, HTML and Advanced Editor, moderation, upgrade, and distribution on the supported PHP matrix.
-- No storage or schema changes.
+- Add daily statistics tables; no changes to existing tables or stored files.
 
-## 1.5.0 — advanced download statistics (high priority, 2026-11-30)
+## 1.4.1 — advanced download statistics (high priority, 2026-11-30)
 
-The project owner has prioritized advanced statistics for the next feature release. Keep 1.4.1 a maintenance release.
+The project owner explicitly moved advanced statistics forward to 1.4.1.
 
 - Daily download aggregation, preserving existing lifetime counters.
 - Reports by day, week, month and year, with selectable date ranges.
@@ -166,11 +166,11 @@ Ten open issues on `Geeklog-Plugins/downloads`: **#25, #24, #22, #21, #19, #15, 
 - [ ] Produce release ZIP via Actions and inspect manifest; keep version/package metadata aligned before PR.
 - [ ] Obtain maintainer review prior to release.
 
-### Download statistics by period (1.5.0 — high priority)
+### Download statistics by period (1.4.1 — high priority)
 
 **Goal:** supplement the existing lifetime `downloads.hits` counter with aggregated, date-based reporting; do not delay the 1.3.2 PR.
 
-- [ ] Add a daily aggregate table keyed by download ID and date (site-local reporting timezone), with a unique key and indexed date for efficient reporting; store counts only, without visitor IPs or individual event histories.
+- [ ] Add a daily aggregate table keyed by download ID and date (site-local reporting timezone), with a unique key and indexed date for efficient reporting; store counts only in the new tables, without adding any visitor IPs or individual event histories; legacy history remains unchanged.
 - [ ] Update the existing successful download counter path to increment the daily aggregate reliably, keeping `hits` and its historical meaning unchanged. Confirm concurrent downloads cannot lose increments.
 - [ ] Provide admin dashboards for today, last 7/30 days, custom date range, day/week/month/year trends, top downloads and category-level totals.
 - [ ] Support comparison with the previous equivalent period and explicit CSV export when appropriate.
