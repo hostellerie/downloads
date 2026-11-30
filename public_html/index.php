@@ -250,9 +250,10 @@ function dlformat(&$T, &$A, $isListing=false, $cid=DLM_ROOTID)
         $A['detail']      = $gltext->getDisplayText($A['detail'],      $A['postmode']);
     }
 
-    // Only GitHub-backed public entries interpret their stored description
-    // as Markdown; classic Downloads keep their configured GLText postmode.
-    if (!empty($A['lid']) && !empty($_TABLES['downloadgithubproposals'])) {
+    // Legacy GitHub proposals use plaintext for Markdown. HTML/adveditor
+    // entries already use GLText; never interpret their HTML as Markdown.
+    if ($A['postmode'] === 'plaintext' && !empty($A['lid']) &&
+        !empty($_TABLES['downloadgithubproposals'])) {
         $githubId = DB_escapeString($A['lid']);
         // Presence in the public Downloads table is the publication authority.
         // Metadata status can lag after an earlier approval or an interrupted
