@@ -8,7 +8,13 @@
 
 **Pre-PR gate:** fix the missing helper include for DLM_createSafeFileName() in DLM_getInteropItem(), run the dependency regression and PHP CI, regenerate/validate dist ZIP, and obtain maintainer review. No further feature additions to 1.4.0.
 
-## Planned for 1.4.1 — new features (not 1.4.0 blockers)
+## 1.4.1 — focused maintenance release
+
+- Fix GitHub Markdown / Advanced Editor rendering without changing stored data until normal save or approval.
+- Validate old Markdown entries, HTML and Advanced Editor, moderation, upgrade, and distribution on the supported PHP matrix.
+- No storage or schema changes.
+
+## Deferred to a future feature release (not 1.4.1 blockers)
 
 - Daily aggregate download statistics and admin period comparisons/export without reconstructing unavailable historical data.
 - Opt-in GitHub release update checks and review queues; **no unattended publication**.
@@ -17,7 +23,7 @@
 - Multisite storage isolation and opt-in migration after separate design/testing; never relocate existing files silently.
 - Continue historical security, upload/ACL, interoperability and cross-version test backlog independently of the frozen 1.4.0 scope.
 
-**Roadmap history:** the sections below retain earlier 1.3.x design and acceptance notes; headings previously referring to future 1.4.0 functionality are superseded by this 1.4.1 plan. Historical unchecked items do not imply 1.4.0 release blockers.
+**Roadmap history:** the sections below retain earlier 1.3.x design and acceptance notes; headings previously referring to future 1.4.0 functionality are superseded by the future feature plan. Historical unchecked items do not imply 1.4.0 release blockers.
 
 ## Planned for 1.4.1 — GitHub release metadata consistency
 
