@@ -37,6 +37,22 @@
 */
 
 $_UPDATES = array(
+    '1.4.0' => array(
+        "CREATE TABLE IF NOT EXISTS {$_TABLES['downloadstatsdaily']} (
+  lid varchar(40) NOT NULL,
+  stat_date date NOT NULL,
+  hits bigint unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (lid, stat_date),
+  KEY stat_date (stat_date)
+) ENGINE=InnoDB",
+        "CREATE TABLE IF NOT EXISTS {$_TABLES['downloadstatsmeta']} (
+  id tinyint unsigned NOT NULL,
+  tracking_started date NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB",
+        "INSERT IGNORE INTO {$_TABLES['downloadstatsmeta']} (id, tracking_started) VALUES (1, '" . date('Y-m-d') . "')"
+    ),
+
     '1.3.1' => array(
         "CREATE TABLE {$_TABLES['downloadgithubproposals']} (
   proposal_id int(11) unsigned NOT NULL auto_increment,
