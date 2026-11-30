@@ -43,9 +43,13 @@ The same file-finalization workflow is used when approval happens in the Downloa
 
 ## GitHub Release submissions (1.3.2)
 
-Authenticated members and administrators may submit public GitHub Releases from `downloads/github-submit.php`. The page accepts direct release-tag URLs and release-list anchors, previews metadata and offers a ZIP asset. Submission creates a native pending Downloads moderation item and records provider identity separately; no ZIP is downloaded or published until approval. Duplicate assets are rejected. Moderators approve/reject via the ordinary queue; approval fetches and validates the selected archive with size and destination checks and attempts rollback on failure. Legacy GitHub proposals use plaintext Markdown and retain their public rendering until edited. Opening a legacy proposal in the Downloads editor converts its description and details to safe HTML, using Advanced Editor when enabled. New administrative imports are prefilled as HTML. Once saved in HTML or Advanced Editor mode, the native Geeklog text pipeline controls rendering. No database migration is required. The restricted renderer does not support raw HTML or full GitHub Flavored Markdown.
+Authenticated members and administrators may submit public GitHub Releases from `downloads/github-submit.php`. The page accepts direct release-tag URLs and release-list anchors, previews metadata and offers a ZIP asset. Submission creates a native pending Downloads moderation item and records provider identity separately; no ZIP is downloaded or published until approval. Duplicate assets are rejected. Moderators approve/reject via the ordinary queue; approval fetches and validates the selected archive with size and destination checks and attempts rollback on failure. Legacy GitHub proposals use plaintext Markdown and retain their public rendering until edited. Opening a legacy proposal in the Downloads editor converts its description and details to safe HTML, using Advanced Editor when enabled. New administrative imports are prefilled as HTML. Once saved in HTML or Advanced Editor mode, the native Geeklog text pipeline controls rendering. Rendering itself needs no data migration. Version 1.4.1 adds two statistics tables. The restricted renderer does not support raw HTML or full GitHub Flavored Markdown.
 
 On Geeklog 2.2.2 / PHP 8.1, a complete GitHub preview, submission, moderation, archive fetch and publication path plus a failure/rollback path have been manually tested on g2. PHP 5.6/8.1/8.3 CI checks are lint and targeted unit tests; they do not prove end-to-end behavior on those platforms.
+
+## Download statistics (1.4.1)
+
+Root administrators can open Downloads → Statistics to select a date range, group by day, Monday-start week, month or year, filter by category or file, compare the preceding equal-length range, see rankings and export CSV. Tracking starts on installation/upgrade; earlier lifetime hits are retained but cannot be reliably reconstructed by date. The new InnoDB daily aggregates contain only file IDs, dates and counts; the existing history behavior remains unchanged. Downloads are counted when an authorized request reaches a readable file, subject to the existing owner exclusion. Reporting uses the site's PHP timezone, current category and project labels, and excludes deleted files. Today is partial. Upgrade adds tables only; uninstall removes the new tables.
 
 ## Storage
 
@@ -76,7 +80,7 @@ Public detail/category pages emit those values where appropriate. Downloads also
 
 ## Development status
 
-Downloads 1.4.1 is a focused maintenance release correcting GitHub release description rendering. Historical 1.4.0 acceptance is recorded in the changelog. Period statistics, release monitoring, project history and storage isolation remain future enhancements. PHP CI, package verification and live regression testing are release gates.
+Downloads 1.4.1 corrects GitHub release rendering and adds advanced download statistics. Historical 1.4.0 acceptance is recorded in the changelog. Release monitoring, project history and storage isolation remain future enhancements. PHP CI, package verification and live regression testing are release gates.
 
 The active development roadmap is in [ROADMAP.md](ROADMAP.md).
 
