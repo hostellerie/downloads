@@ -66,6 +66,7 @@ function DLM_adminSectionNav($section)
     );
     if (SEC_inGroup('Root')) {
         $sections['github'] = array($LANG_DLM['nav_github_import'], $_CONF['site_url'] . '/downloads/github-submit.php');
+        $sections['statistics'] = array(isset($LANG_DLM['nav_statistics']) ? $LANG_DLM['nav_statistics'] : 'Statistics', $base . '?op=statistics');
         $sections['storage'] = array($LANG_DLM['nav_storage_inventory'], $base . '?op=storageInventory');
     }
     $html = '<nav class="plugin-admin-nav" aria-label="' .
@@ -1026,6 +1027,17 @@ switch ($op) {
         $DLM_CSRF_TOKEN = SEC_createToken();
         $display .= listCategories();
         $display = COM_createHTMLDocument($display, array('pagetitle' => $LANG_DLM['manager']));
+        break;
+
+    case "statistics":
+        if (!SEC_inGroup('Root')) {
+            $display = COM_createHTMLDocument(COM_showMessageText($MESSAGE[29], $MESSAGE[30]));
+            break;
+        }
+        require_once $_CONF['path'] . 'plugins/downloads/include/statistics.php';
+        $report = DLM_statsReport($_GET);
+        $display = COM_createHTMLDocument(DLM_adminSectionNav('statistics') . $report,
+            array('pagetitle' => 'Download statistics'));
         break;
 
     case "storageInventory":
