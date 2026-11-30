@@ -3,7 +3,7 @@ name: Build Downloads distribution
 on:
   push:
     branches:
-      - develop_1.4.0
+      - develop_1.4.1
     paths-ignore:
       - 'dist/**'
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: downloads-1.4.0-dist
+  group: downloads-1.4.1-dist
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout release branch
         uses: actions/checkout@v4
         with:
-          ref: develop_1.4.0
+          ref: develop_1.4.1
           fetch-depth: 0
 
       - name: Prepare installable plugin tree
@@ -75,7 +75,7 @@ jobs:
 
           (
             cd package
-            zip -r -9 ../dist/downloads_1.4.0_2.1.2.zip downloads
+            zip -r -9 ../dist/downloads_1.4.1_2.1.2.zip downloads
           )
 
       - name: Verify distribution archive
@@ -83,7 +83,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          archive='dist/downloads_1.4.0_2.1.2.zip'
+          archive='dist/downloads_1.4.1_2.1.2.zip'
           test -s "$archive"
           unzip -t "$archive"
           if unzip -Z1 "$archive" | grep -E "^downloads/tests(/|$)"; then
@@ -139,7 +139,7 @@ jobs:
           grep -q 'if (!DLM_ensureDirectory($directory))' verify/downloads/include/functions.php
 
           # Asset cache versioning is part of the release contract.
-          grep -q "define('DOWNLOADS_VERSION', '1.4.0')" verify/downloads/functions.inc
+          grep -q "define('DOWNLOADS_VERSION', '1.4.1')" verify/downloads/functions.inc
           grep -q "DOWNLOADS_VERSION" verify/downloads/functions.inc
           grep -q "function DLM_getAssetVersion" verify/downloads/functions.inc
           grep -q "function DLM_getVersionedAssetUrl" verify/downloads/functions.inc
@@ -154,15 +154,15 @@ jobs:
         shell: bash
         run: |
           ls -lh dist/
-          sha256sum dist/downloads_1.4.0_2.1.2.zip
+          sha256sum dist/downloads_1.4.1_2.1.2.zip
 
       - name: Commit distribution archive
         shell: bash
         run: |
           set -euo pipefail
 
-          git fetch origin develop_1.4.0
-          REMOTE_HEAD="$(git rev-parse origin/develop_1.4.0)"
+          git fetch origin develop_1.4.1
+          REMOTE_HEAD="$(git rev-parse origin/develop_1.4.1)"
           if [ "$REMOTE_HEAD" != "$GITHUB_SHA" ]; then
             echo "Branch advanced from $GITHUB_SHA to $REMOTE_HEAD; skipping stale dist commit."
             exit 0
@@ -178,5 +178,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "build: refresh Downloads 1.4.0 distribution"
-          git push origin HEAD:develop_1.4.0
+          git commit -m "build: refresh Downloads 1.4.1 distribution"
+          git push origin HEAD:develop_1.4.1
