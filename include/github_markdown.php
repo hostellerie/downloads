@@ -34,6 +34,9 @@ function DLM_renderGithubMarkdownInline($source)
  */
 function DLM_renderGithubMarkdown($markdown)
 {
+    if (trim((string) $markdown) === '') {
+        return '';
+    }
     $lines = preg_split('/\\r\\n|\\r|\\n/', (string) $markdown);
     $html = '';
     $list = '';
