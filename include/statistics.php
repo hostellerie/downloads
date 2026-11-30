@@ -28,7 +28,8 @@ function DLM_statsRange($request, $today)
     $from = DLM_statsDate(isset($request['from']) ? $request['from'] : null, $end->modify('-29 days')->format('Y-m-d'));
     $to = DLM_statsDate(isset($request['to']) ? $request['to'] : null, $today);
     $to = min($to, $today);
-    $from = min($from, $to);
+    $to = max($to, '1900-01-01');
+    $from = max('1900-01-01', min($from, $to));
     $last = new DateTimeImmutable($to);
     $from = max($from, $last->modify('-3659 days')->format('Y-m-d'));
     $first = new DateTimeImmutable($from);
@@ -94,16 +95,22 @@ function DLM_statsReport($request)
     $series = DLM_statsRows("SELECT $bucket AS bucket,SUM(s.hits) AS hits" . $join . $where . " GROUP BY bucket ORDER BY bucket");
     $top = DLM_statsRows("SELECT d.lid,d.title,d.project,SUM(s.hits) AS hits" . $join . $where .
         " GROUP BY d.lid,d.title,d.project ORDER BY hits DESC,d.lid LIMIT 100");
+    $projects = DLM_statsRows("SELECT d.project AS name,SUM(s.hits) AS hits" . $join . $where .
+        " AND d.project<>'' GROUP BY d.project ORDER BY hits DESC,d.project LIMIT 100");
+    $categoryRanks = DLM_statsRows("SELECT d.cid AS id,c.title AS name,SUM(s.hits) AS hits" . $join .
+        " LEFT JOIN {$_TABLES['downloadcategories']} c ON c.cid=d.cid" . $where .
+        " GROUP BY d.cid,c.title ORDER BY hits DESC,d.cid LIMIT 100");
     $categories = DLM_statsRows("SELECT cid,title FROM {$_TABLES['downloadcategories']} ORDER BY title");
     $files = DLM_statsRows("SELECT lid,title FROM {$_TABLES['downloads']} ORDER BY title");
     if (!$meta || !$current || !$previous || $series === false || $top === false ||
-        $categories === false || $files === false) {
+        $categories === false || $files === false || $projects === false || $categoryRanks === false) {
         return '<p>Statistics are unavailable. Check the plugin database upgrade and error log.</p>';
     }
     $start = $meta[0]['tracking_started'];
     $total = (int)$current[0]['total'];
     $prior = (int)$previous[0]['total'];
     $complete = $previousFrom >= $start && $from >= $start && $to < $today;
+    $priorLabel = $previousFrom < $start ? 'N/A (incomplete coverage)' : (string)$prior;
     $delta = $complete && $prior > 0 ? round(($total-$prior)*100/$prior, 1) . '%' : 'N/A';
     if (isset($request['export']) && $request['export'] === 'csv') {
         header('Content-Type: text/csv; charset=UTF-8');
@@ -112,11 +119,15 @@ function DLM_statsReport($request)
         $out = fopen('php://output', 'w');
         fputcsv($out, array('Tracking started', $start));
         fputcsv($out, array('Selected range', $from, $to, $total));
-        fputcsv($out, array('Previous range', $previousFrom, $previousTo, $prior, $delta));
+        fputcsv($out, array('Previous range', $previousFrom, $previousTo, $priorLabel, $delta));
         fputcsv($out, array('Period starting', 'Downloads'));
         foreach ($series as $row) fputcsv($out, array($row['bucket'], $row['hits']));
         fputcsv($out, array('Top file ID', 'Title', 'Project', 'Downloads'));
         foreach ($top as $row) fputcsv($out, array(DLM_statsCsvCell($row['lid']), DLM_statsCsvCell($row['title']), DLM_statsCsvCell($row['project']), $row['hits']));
+        foreach (array('Top projects' => $projects, 'Top categories' => $categoryRanks) as $label => $ranking) {
+            fputcsv($out, array($label, 'Downloads'));
+            foreach ($ranking as $row) fputcsv($out, array(DLM_statsCsvCell($row['name']), $row['hits']));
+        }
         fclose($out);
         exit;
     }
@@ -139,10 +150,16 @@ function DLM_statsReport($request)
         $html .= '<option value="' . $escape($row['lid']) . '"' . ($lid === $row['lid'] ? ' selected' : '') . '>' . $escape($row['title']) . '</option>';
     }
     $html .= '</select></label> <button type="submit">Apply</button> <button type="submit" name="export" value="csv">Export CSV</button></form>';
-    $html .= '<p><strong>' . $total . '</strong> downloads; previous equivalent period (' . $previousFrom . ' to ' . $previousTo . '): ' . $prior . '; change: ' . $delta . '.</p>';
+    $html .= '<p><strong>' . $total . '</strong> downloads; previous equivalent period (' . $previousFrom . ' to ' . $previousTo . '): ' . $priorLabel . '; change: ' . $delta . '.</p>';
     $html .= '<h3>Downloads by period</h3><table class="admin-list-table"><thead><tr><th>Period starting</th><th>Downloads</th></tr></thead><tbody>';
     foreach ($series as $row) $html .= '<tr><td>' . $escape($row['bucket']) . '</td><td>' . $escape($row['hits']) . '</td></tr>';
     $html .= '</tbody></table><h3>Top downloads (up to 100)</h3><table class="admin-list-table"><thead><tr><th>File</th><th>Project</th><th>Downloads</th></tr></thead><tbody>';
     foreach ($top as $row) $html .= '<tr><td>' . $escape($row['title']) . '</td><td>' . $escape($row['project']) . '</td><td>' . $escape($row['hits']) . '</td></tr>';
-    return $html . '</tbody></table>';
+    $html .= '</tbody></table>';
+    foreach (array('Top projects' => $projects, 'Top categories' => $categoryRanks) as $label => $ranking) {
+        $html .= '<h3>' . $label . '</h3><table class="admin-list-table"><thead><tr><th>Name</th><th>Downloads</th></tr></thead><tbody>';
+        foreach ($ranking as $row) $html .= '<tr><td>' . $escape($row['name']) . '</td><td>' . $escape($row['hits']) . '</td></tr>';
+        $html .= '</tbody></table>';
+    }
+    return $html;
 }
