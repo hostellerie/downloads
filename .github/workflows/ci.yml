@@ -40,6 +40,9 @@ jobs:
           set -euo pipefail
           find . -type f \( -name '*.php' -o -name '*.inc' \)             ! -path './.git/*'             ! -path './dist/*'             -print0           | xargs -0 -n1 php -l
 
+      - name: Test standalone plugin translations
+        run: php tests/language_independence.php
+
       - name: Test safe GitHub Markdown rendering
         run: php tests/github_markdown.php
 
