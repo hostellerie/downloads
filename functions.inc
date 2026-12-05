@@ -45,7 +45,6 @@ define('DOWNLOADS_VERSION', '1.4.1');
 /**
 * Include language file
 */
-global $LANG24, $LANG32, $LANG_postmodes;
 
 $dlm_plugin_path = $_CONF['path'] . 'plugins/downloads/';
 $dlm_langfile = $dlm_plugin_path . 'language/' . $_CONF['language'] . '.php';
