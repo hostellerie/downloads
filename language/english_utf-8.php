@@ -30,7 +30,6 @@
 // |                                                                           |
 // +---------------------------------------------------------------------------+
 
-global $LANG_postmodes;
 
 $LANG_DLM = array(
     'nav_administration' => 'Downloads administration',
@@ -194,12 +193,12 @@ $LANG_DLM = array(
     'thankssubmit'      => 'Thanks for your submission!',
     'uploadapproved'    => 'Your uploaded file was approved',
     'nofiles'           => 'No Files Found',
-    'toolbar'           => $LANG24[70],
-    'toolbar1'          => $LANG24[71],
-    'toolbar2'          => $LANG24[72],
-    'toolbar3'          => $LANG24[73],
-    'toolbar4'          => $LANG24[74],
-    'toolbar5'          => $LANG24[75],
+    'toolbar'           => 'Toolbar Selection',
+    'toolbar1'          => 'Basic Toolbar',
+    'toolbar2'          => 'Common Toolbar',
+    'toolbar3'          => 'Advanced Toolbar',
+    'toolbar4'          => 'Advanced II Toolbar',
+    'toolbar5'          => 'Full Featured',
     'dlfilename'        => 'File Name',
     'replfilename'      => 'Replacement File',
     'addfilename'       => 'Add New File',
@@ -302,7 +301,7 @@ $PLG_downloads_MESSAGE7 = 'You do not have sufficient rights to edit this downlo
 
 // Messages for the plugin upgrade
 $PLG_downloads_MESSAGE3001 = 'Plugin upgrade not supported.';
-$PLG_downloads_MESSAGE3002 = $LANG32[9];
+$PLG_downloads_MESSAGE3002 = 'This plugin requires a newer version of Geeklog. Please upgrade your copy of <a href="https://www.geeklog.net">Geeklog</a>.';
 
 $PLG_downloads_MESSAGE101 = 'Database updated successfully!';
 $PLG_downloads_MESSAGE102 = 'New download information added to the database.';
