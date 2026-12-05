@@ -30,7 +30,6 @@
 // |                                                                           |
 // +---------------------------------------------------------------------------+
 
-global $LANG_postmodes;
 
 $LANG_DLM = array(
     'nav_addfile'       => 'ファイルの追加',
@@ -190,12 +189,12 @@ $LANG_DLM = array(
     'thankssubmit'      => 'ご提供ありがとうございました。',
     'uploadapproved'    => 'あなたがアップロードしたファイルは承認されました。',
     'nofiles'           => 'ファイルがありません。',
-    'toolbar'           => $LANG24[70],
-    'toolbar1'          => $LANG24[71],
-    'toolbar2'          => $LANG24[72],
-    'toolbar3'          => $LANG24[73],
-    'toolbar4'          => $LANG24[74],
-    'toolbar5'          => $LANG24[75],
+    'toolbar'           => 'ツールバーの選択',
+    'toolbar1'          => '基本的なツールバー',
+    'toolbar2'          => '一般的なツールバー',
+    'toolbar3'          => '拡張ツールバー',
+    'toolbar4'          => '拡張ツールバーその2',
+    'toolbar5'          => '全機能',
     'dlfilename'        => 'ファイル名',
     'replfilename'      => '取替え用ファイル',
     'addfilename'       => '新規追加ファイル',
@@ -298,7 +297,7 @@ $PLG_downloads_MESSAGE7 = 'あなたには、このダウンロード情報を�
 
 // Messages for the plugin upgrade
 $PLG_downloads_MESSAGE3001 = 'プラグインのアップグレードはサポートされていません。';
-$PLG_downloads_MESSAGE3002 = $LANG32[9];
+$PLG_downloads_MESSAGE3002 = 'このプラグインはより新しいバージョンのGeeklogに対応しています。<a href="https://www.geeklog.jp">Geeklog</a>をアップグレードしてください。(訳註: または、Geeklogに対応しているバージョンのプラグインを入手してください。)';
 
 $PLG_downloads_MESSAGE101 = 'データベースは更新されました。';
 $PLG_downloads_MESSAGE102 = 'ダウンロード情報が新たにデータベースに追加されました。';
